@@ -33,6 +33,14 @@ object PropertiesConfig {
         config.property("soap").getAs<SoapProperties>()
     }
 
+    val cicsProperties by lazy {
+        config.property("cics").getAs<CicsProperties>()
+    }
+
+    val mqProperties by lazy {
+        config.property("mq").getAs<MqProperties>()
+    }
+
     @Serializable
     data class ApplicationProperties(
         val profile: Profile,
@@ -61,6 +69,40 @@ object PropertiesConfig {
         init {
             require(connectionTimeoutMs > 0) { "connectionTimeoutMs must be positive" }
             require(receiveTimeoutMs > 0) { "receiveTimeoutMs must be positive" }
+        }
+    }
+
+    @Serializable
+    data class CicsProperties(
+        val serverName: String,
+        val connectionUrl: String,
+        val port: Int = 2006,
+        val timeoutSeconds: Int = 60,
+    ) {
+        init {
+            require(port in 1..65535) { "Invalid CICS port" }
+            require(timeoutSeconds > 0) { "CICS timeout must be positive" }
+        }
+    }
+
+    @Serializable
+    data class MqProperties(
+        val host: String,
+        val queueManager: String,
+        val channel: String,
+        val username: String,
+        val password: String,
+        val requestQueue: String,
+        val replyQueue: String,
+        val requestQueueManager: String,
+        val replyQueueManager: String,
+        val port: Int = 1414,
+        val receiveTimeoutMs: Long = 60_000,
+        val timeToLiveMs: Long = 60_000,
+    ) {
+        init {
+            require(port in 1..65535) { "Invalid MQ port" }
+            require(receiveTimeoutMs > 0 && timeToLiveMs > 0) { "MQ timeouts must be positive" }
         }
     }
 }

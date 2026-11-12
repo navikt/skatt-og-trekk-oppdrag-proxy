@@ -15,6 +15,19 @@ group = "no.nav.sokos"
 
 repositories {
     mavenCentral()
+    mavenLocal {
+        content { includeGroup("com.ibm.cics") }
+        metadataSources { artifact() }
+    }
+    maven {
+        name = "ibm-cics-navikt"
+        url = uri("https://maven.pkg.github.com/navikt/sokos-oppdrag-proxy")
+        content { includeGroup("com.ibm.cics") }
+        credentials {
+            username = "token"
+            password = providers.environmentVariable("GITHUB_TOKEN").orElse(providers.environmentVariable("GH_TOKEN")).orNull
+        }
+    }
 
     val githubToken = System.getenv("GITHUB_TOKEN")
     if (githubToken.isNullOrEmpty()) {
@@ -48,6 +61,8 @@ val swaggerRequestValidatorVersion = "3.0.0"
 val cxfVersion = "4.2.3"
 val glassfishJaxbVersion = "4.0.9"
 val saajVersion = "3.0.6"
+val cicsVersion = "9.3.0"
+val ibmMqVersion = "10.0.0.5"
 
 val cxfCodegen = configurations.create("cxfCodegen")
 
@@ -76,6 +91,13 @@ val generateSoapClients =
     }
 
 dependencies {
+    implementation(kotlin("reflect"))
+    implementation("com.ibm.cics:ccf2:$cicsVersion:jakarta")
+    implementation("com.ibm.cics:cicseci:$cicsVersion:jakarta")
+    implementation("com.ibm.cics:ctgclient:$cicsVersion")
+    implementation("com.ibm.cics:ctgserver:$cicsVersion")
+    implementation("com.ibm.mq:com.ibm.mq.jakarta.client:$ibmMqVersion")
+    implementation("jakarta.resource:jakarta.resource-api:2.1.0")
 
     // Ktor server
     implementation("io.ktor:ktor-server-call-logging-jvm:$ktorVersion")
