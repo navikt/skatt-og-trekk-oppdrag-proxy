@@ -1,0 +1,16 @@
+meta {
+  name: ENDRER DATA - krever eksplisitt aktivering
+  seq: 10
+}
+
+script:pre-request {
+  if (bru.getEnvVar("allowMutations") !== "true") {
+    throw new Error("Kallet endrer data. Avklar testdata og sett allowMutations=true i ditt lokale miljo.");
+  }
+}
+
+docs {
+  Alle kall i denne mappen endrer data.
+  Sperren gjelder ogsa nar en lokal proxy peker mot ekte tjenester.
+  Aktiver kun for avklarte testdata. Ikke bruk mot produksjon.
+}

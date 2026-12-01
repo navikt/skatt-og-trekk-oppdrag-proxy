@@ -28,6 +28,7 @@ import no.nav.okonomi.skatteopplysningv110.SkatteopplysningsParametere
 import no.nav.okonomi.skatteopplysningv200.LagreEtterbetalingTidligereAarRequest
 import no.nav.okonomi.skatteopplysningv200.OmregnSkattRequest
 import no.nav.okonomi.skatteopplysningv200.OppdaterSkattetrekkvedtakRequest
+import no.nav.okonomi.skatteopplysningv200.PingRequest
 import no.nav.okonomi.skatteopplysningv200.T1SkattetrekkEtterbet
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.PropertiesConfig
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.getSkatteopplysningV110SoapClient
@@ -35,6 +36,13 @@ import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.getSkatteopplysningV200Soap
 
 class SkatteopplysningClientTest :
     FunSpec({
+        test("v2.00 ping bruker SOAPAction og innpakning fra WSDL") {
+            SoapStub(soapResponse("200", "ping", "pingResponse", "")).use { stub ->
+                stub.v200Service().ping(PingRequest())
+                stub.verifyRequest("/v200", "200", "ping")
+            }
+        }
+
         test("v1.10 henter skatteopplysning med historikk fra hente-endepunktet") {
             val response =
                 soapResponse(

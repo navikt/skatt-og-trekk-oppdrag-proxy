@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "skatt-og-trekk-oppdrag-proxy",
+  "type": "collection",
+  "ignore": [".git", "node_modules"]
+}

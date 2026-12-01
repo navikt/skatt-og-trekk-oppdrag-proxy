@@ -1,0 +1,19 @@
+meta {
+  name: Hent historiske skattevedtak v200
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/soap/v200/skattevedtak/historikk
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+}
+
+body:xml {
+  <ns:debitor xmlns:ns="http://okonomi.nav.no/Skatteopplysningv200/">{{debitor}}</ns:debitor>
+}

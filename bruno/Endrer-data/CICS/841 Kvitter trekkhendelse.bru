@@ -1,0 +1,21 @@
+meta {
+  name: ENDRER DATA - 841 Kvitter trekkhendelse
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/trekkhendelser/kvitter
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "k231M841VO": {
+      "trekkvedtakId": {{trekkvedtakId}},
+      "kvittertNaa": "J"
+    }
+  }
+}

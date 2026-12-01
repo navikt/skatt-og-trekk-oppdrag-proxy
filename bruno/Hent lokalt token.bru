@@ -1,0 +1,27 @@
+meta {
+  name: Hent lokalt token
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8081/default/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: client_credentials
+  client_id: local-client-id
+  client_secret: secret
+  audience: local-client-id
+}
+
+script:post-response {
+  bru.setVar("token", res.getBody().access_token);
+}
+
+docs {
+  Kun for mock-oauth2-server lokalt. "secret" er en dummyverdi fra lokaloppsettet.
+  Tokenet lagres bare som runtime-variabel, ikke i en fil.
+}

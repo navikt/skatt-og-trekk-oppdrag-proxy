@@ -1,0 +1,26 @@
+meta {
+  name: 870 Hent effektuerte trekk
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/effektuerte-trekk
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "k231M870": {
+      "kreditorOffNr": "{{kreditor}}",
+      "visDetaljer": "J",
+      "sortering": "N",
+      "presentasjon": "A",
+      "hentFraNr": 0,
+      "datoEffektuertFom": "{{datoFom}}",
+      "datoEffektuertTom": "{{datoTom}}"
+    }
+  }
+}

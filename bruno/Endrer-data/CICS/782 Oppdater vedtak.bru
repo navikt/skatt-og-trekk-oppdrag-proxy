@@ -1,0 +1,31 @@
+meta {
+  name: ENDRER DATA - 782 Oppdater vedtak
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/vedtak/oppdater
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "trekkvedtak": [
+      {
+        "aksjonsKode": "{{aksjonsKode}}",
+        "trekkvedtakId": {{trekkvedtakId}},
+        "debitorOffnr": "{{debitor}}",
+        "kreditorOffnr": "{{kreditor}}",
+        "kodeTrekktype": "{{kodeTrekktype}}",
+        "belopSaldo": "{{belop}}",
+        "brukerid": "{{brukerid}}",
+        "fagomraader": [
+          { "kodeFagomraade": "{{kodeFagomraade}}", "brukerid": "{{brukerid}}" }
+        ]
+      }
+    ]
+  }
+}

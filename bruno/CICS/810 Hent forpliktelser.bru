@@ -1,0 +1,24 @@
+meta {
+  name: 810 Hent forpliktelser
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/forpliktelser
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "k231M810": {
+      "kreditorOffNr": "{{kreditor}}",
+      "visDetaljer": "J",
+      "sortering": "N",
+      "presentasjon": "A",
+      "hentFraNr": 0
+    }
+  }
+}

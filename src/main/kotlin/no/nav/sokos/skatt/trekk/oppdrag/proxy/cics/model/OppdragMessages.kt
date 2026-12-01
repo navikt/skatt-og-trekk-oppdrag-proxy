@@ -1,7 +1,12 @@
+@file:UseSerializers(LocalDateSerializer::class, BigDecimalSerializer::class)
+
 package no.nav.sokos.skatt.trekk.oppdrag.proxy.cics.model
 
 import java.math.BigDecimal
 import java.time.LocalDate
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.cics.copybook.CopyBook
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.cics.copybook.CopyBookRecords
@@ -17,11 +22,13 @@ interface CicsResponse {
     val tilbakemelding: K469MMEL
 }
 
+@Serializable
 data class CollectionHeader(
     @Picture(index = 0, length = 3) val id: String? = null,
     @Picture(index = 1, length = 5, numeric = true) val sizeOf: Int? = 0,
 )
 
+@Serializable
 data class K231MHEA(
     @Picture(index = 0, length = 8) val kodeAksjon: String? = "TREKK",
     @Picture(index = 1, length = 4) val kilde: String? = null,
@@ -31,6 +38,7 @@ data class K231MHEA(
     @Picture(index = 5, length = 6) val tid: String? = null,
 )
 
+@Serializable
 data class K231M760(
     @Picture(index = 0, length = 3) val id: String? = "760",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 0,
@@ -47,11 +55,13 @@ data class K231M760(
     @Picture(index = 12, length = 10, numeric = true) val sTrekkvedtakId: Long? = null,
 )
 
+@Serializable
 data class K231M760Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231M760: K231M760 = K231M760(),
 ) : CicsRequest
 
+@Serializable
 data class K469MMEL(
     @Picture(index = 0, length = 8) val systemId: String? = null,
     @Picture(index = 1, length = 8) val kodeMelding: String? = null,
@@ -66,12 +76,14 @@ data class K469MMEL(
     @Picture(index = 10, length = 30) val sectionNavn: String? = null,
 )
 
+@Serializable
 data class K231M5SI(
     @Picture(index = 0, length = 1) val flere: String? = null,
     @Picture(index = 1, length = 10) val sisteId: String? = null,
     @Picture(index = 2, length = 11) val sisteId11x: String? = null,
 )
 
+@Serializable
 data class K231M761(
     @Picture(index = 0, length = 10, numeric = true) val trekkvedtakId: Long? = null,
     @Picture(index = 1, length = 11) val debitorOffnr: String? = null,
@@ -96,11 +108,13 @@ data class K231M761(
     @Picture(index = 20, length = 1) val abetal: String? = null,
 )
 
+@Serializable
 data class K231M761Result(
     @CopyBook(index = 0) val k231M761CollHeader: CollectionHeader = CollectionHeader(),
     @CopyBookRecords(index = 1, type = K231M761::class, count = "k231M761CollHeader.sizeOf") val k231M761Coll: List<K231M761> = emptyList(),
 )
 
+@Serializable
 data class K231M761Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
@@ -108,6 +122,7 @@ data class K231M761Response(
     @CopyBook(index = 3, optionalPrefix = "761") val searchResultVO: K231M761Result? = null,
 ) : CicsResponse
 
+@Serializable
 data class K231M770(
     @Picture(index = 0, length = 3) val id: String? = "770",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 1,
@@ -117,11 +132,13 @@ data class K231M770(
     @Picture(index = 5, length = 4) val behandlTknr: String? = null,
 )
 
+@Serializable
 data class K231M770Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231M770: K231M770 = K231M770(),
 ) : CicsRequest
 
+@Serializable
 data class K231M771(
     @Picture(index = 0, length = 11) val debitorOffnr: String? = null,
     @Picture(index = 1, length = 11) val kreditorOffnr: String? = null,
@@ -143,17 +160,20 @@ data class K231M771(
     @Picture(index = 17, length = 1) val abetal: String? = null,
 )
 
+@Serializable
 data class K231M771Result(
     @CopyBook(index = 0) val k231M771CollHeader: CollectionHeader = CollectionHeader(),
     @CopyBookRecords(index = 1, type = K231M771::class, count = "k231M771CollHeader.sizeOf") val k231M771Coll: List<K231M771> = emptyList(),
 )
 
+@Serializable
 data class K231M771Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
     @CopyBook(index = 2, optionalPrefix = "771") val searchResultVO: K231M771Result? = null,
 ) : CicsResponse
 
+@Serializable
 data class K231M780(
     @Picture(index = 0, length = 3) val id: String? = "780",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 1,
@@ -170,11 +190,13 @@ data class K231M780(
     @Picture(index = 12, length = 50) val navnNamsmann: String? = null,
 )
 
+@Serializable
 data class K231M780Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231M780: K231M780 = K231M780(),
 ) : CicsRequest
 
+@Serializable
 data class K231M710(
     @Picture(index = 0, length = 3) val id: String? = "710",
     @Picture(index = 1, length = 10, numeric = true) val trekkvedtakId: Long? = null,
@@ -202,6 +224,7 @@ data class K231M710(
     @Picture(index = 23, length = 1) val reberegn: String? = null,
 )
 
+@Serializable
 data class Periode(
     @Picture(index = 0, length = 3) val id: String? = "725",
     @Picture(index = 1, length = 8) val periodeFom: LocalDate? = null,
@@ -216,6 +239,7 @@ data class Periode(
     @Picture(index = 10, length = 1) val endringTrekkalt: String? = null,
 )
 
+@Serializable
 data class Fagomraade(
     @Picture(index = 0, length = 3) val id: String? = "730",
     @Picture(index = 1, length = 10, numeric = true) val trekkvedtakId: Long? = null,
@@ -228,6 +252,7 @@ data class Fagomraade(
     @Picture(index = 8, length = 1) val historikk: String? = null,
 )
 
+@Serializable
 data class Trekkvedtak(
     @Picture(index = 0, length = 3) val id: String? = "720",
     @Picture(index = 1, length = 4) val aksjonsKode: String? = null,
@@ -269,6 +294,7 @@ data class Trekkvedtak(
     @CopyBookRecords(index = 37, type = Fagomraade::class, prefix = "730") val fagomraader: List<Fagomraade> = emptyList(),
 )
 
+@Serializable
 data class K231M740(
     @Picture(index = 0, length = 3) val id: String? = "740",
     @Picture(index = 1, length = 11) val debitorOffnr: String? = null,
@@ -280,6 +306,7 @@ data class K231M740(
     @Picture(index = 7, length = 1) val historikk: String? = null,
 )
 
+@Serializable
 data class K231M781Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
@@ -288,17 +315,20 @@ data class K231M781Response(
     @CopyBookRecords(index = 4, type = K231M740::class, prefix = "740") val maksBelop: List<K231M740> = emptyList(),
 ) : CicsResponse
 
+@Serializable
 data class K231M5ID(
     @Picture(index = 0, length = 3) val id: String? = "782",
     @Picture(index = 1, length = 5, numeric = true) val antall: String? = "00001",
 )
 
+@Serializable
 data class OmregSkattDate(
     @Picture(index = 0, length = 3) val id: String? = "715",
     @Picture(index = 1, length = 10, numeric = true) val trekkvedtakId: Long? = null,
     @Picture(index = 2, length = 8) val datoReberegnesFom: LocalDate? = null,
 )
 
+@Serializable
 data class Postering(
     @Picture(index = 0, length = 3) val id: String? = "443",
     @Picture(index = 1, length = 20) val klasseKode: String? = null,
@@ -311,6 +341,7 @@ data class Postering(
     @Picture(index = 8, length = 20) val skyldKode: String? = null,
 )
 
+@Serializable
 data class Tilbakekrevingsperiode(
     @Picture(index = 0, length = 3) val id: String? = "442",
     @Picture(index = 1, length = 8) val periodeFom: LocalDate? = null,
@@ -318,6 +349,7 @@ data class Tilbakekrevingsperiode(
     @CopyBookRecords(index = 3, type = Postering::class, prefix = "443") val posteringer: List<Postering> = emptyList(),
 )
 
+@Serializable
 data class TilbakekrevingsVedtak(
     @Picture(index = 0, length = 3) val id: String? = "441",
     @Picture(index = 1, length = 1) val kodeAksjon: String? = null,
@@ -331,6 +363,7 @@ data class TilbakekrevingsVedtak(
     @CopyBookRecords(index = 9, type = Tilbakekrevingsperiode::class, prefix = "442") val perioder: List<Tilbakekrevingsperiode> = emptyList(),
 )
 
+@Serializable
 data class TilbakekrevingsvedtaksId(
     @Picture(index = 0, length = 3) val id: String? = "446",
     @Picture(index = 1, length = 1) val kodeAksjon: String? = null,
@@ -338,10 +371,12 @@ data class TilbakekrevingsvedtaksId(
     @Picture(index = 3, length = 8) val brukerid: String? = null,
 )
 
+@Serializable
 data class Filler(
     @Picture(index = 0, length = 3) val filler: String? = "999",
 )
 
+@Serializable
 data class K231M782Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231m5idvo: K231M5ID = K231M5ID(),
@@ -354,10 +389,12 @@ data class K231M782Request(
     @CopyBookRecords(index = 8, type = Filler::class, prefix = "999") val fillerColl: List<Filler> = listOf(Filler()),
 ) : CicsRequest
 
+@Serializable
 data class K231M799(
     @Picture(index = 0, length = 10, numeric = true) val trekkvedtakId: Long? = null,
 )
 
+@Serializable
 data class K231M783Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
@@ -367,6 +404,7 @@ data class K231M783Response(
     @CopyBookRecords(index = 5, type = K231M740::class, prefix = "740") val maksBelop: List<K231M740> = emptyList(),
 ) : CicsResponse
 
+@Serializable
 data class SearchMaksBelop(
     @Picture(index = 0, length = 3) val id: String? = "785",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 1,
@@ -374,17 +412,20 @@ data class SearchMaksBelop(
     @Picture(index = 3, length = 1) val visEndringer: String? = null,
 )
 
+@Serializable
 data class K231M785Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val searchMaksBelopVO: SearchMaksBelop = SearchMaksBelop(),
 ) : CicsRequest
 
+@Serializable
 data class K231M786Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
     @CopyBookRecords(index = 2, type = K231M740::class, prefix = "740") val k231m740VOs: List<K231M740> = emptyList(),
 ) : CicsResponse
 
+@Serializable
 data class K231M792(
     @Picture(index = 0, length = 3) val id: String? = "792",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 1,
@@ -394,16 +435,19 @@ data class K231M792(
     @Picture(index = 5, length = 8) val trukketTom: LocalDate? = null,
 )
 
+@Serializable
 data class K231M792Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231M792: K231M792 = K231M792(),
 ) : CicsRequest
 
+@Serializable
 data class K231M793Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
 ) : CicsResponse
 
+@Serializable
 data class K231M810(
     @Picture(index = 0, length = 3) val id: String? = "810",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 1,
@@ -422,11 +466,13 @@ data class K231M810(
     @Picture(index = 14, length = 11) val debitorOffNr: String? = null,
 )
 
+@Serializable
 data class K231M810Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231M810: K231M810 = K231M810(),
 ) : CicsRequest
 
+@Serializable
 data class K231M811(
     @Picture(index = 0, length = 4) val enhetBehandlet: String? = null,
     @Picture(index = 1, length = 25) val enhetNavn: String? = null,
@@ -446,6 +492,7 @@ data class K231M811(
     @Picture(index = 15, length = 50) val klassifikasjon: String? = null,
 )
 
+@Serializable
 data class K231M811Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
@@ -454,6 +501,7 @@ data class K231M811Response(
     @CopyBookRecords(index = 4, type = K231M811::class, count = "k231M811sHeader.sizeOf") val k231M811s: List<K231M811> = emptyList(),
 ) : CicsResponse
 
+@Serializable
 data class K231M870(
     @Picture(index = 0, length = 3) val id: String? = "870",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 1,
@@ -472,11 +520,13 @@ data class K231M870(
     @Picture(index = 14, length = 10) val oppgjorsId: String? = null,
 )
 
+@Serializable
 data class K231M870Request(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231M870: K231M870 = K231M870(),
 ) : CicsRequest
 
+@Serializable
 data class K231M871(
     @Picture(index = 0, length = 4) val enhetBehandlet: String? = null,
     @Picture(index = 1, length = 25) val enhetNavn: String? = null,
@@ -499,6 +549,7 @@ data class K231M871(
     @Picture(index = 18, length = 8) val kodeVenteStatusDato: LocalDate? = null,
 )
 
+@Serializable
 data class K231M871Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),
@@ -507,6 +558,7 @@ data class K231M871Response(
     @CopyBookRecords(index = 4, type = K231M871::class, count = "k231M871CollHeader.sizeOf") val k231M871Coll: List<K231M871> = emptyList(),
 ) : CicsResponse
 
+@Serializable
 data class K231M841(
     @Picture(index = 0, length = 3) val id: String? = "841",
     @Picture(index = 1, length = 5, numeric = true) val antall: Int? = 1,
@@ -529,11 +581,13 @@ data class K231M841(
     @Picture(index = 18, length = 1) val kvittertNaa: String? = null,
 )
 
+@Serializable
 data class K231M841InnRequest(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) val k231M841VO: K231M841 = K231M841(),
 ) : CicsRequest
 
+@Serializable
 data class Trekkhendelse(
     @Picture(index = 0, length = 10) val trekkvedtakId: String? = null,
     @Picture(index = 1, length = 11) val debitorOffnr: String? = null,
@@ -554,6 +608,7 @@ data class Trekkhendelse(
     @Picture(index = 16, length = 1) val kvittertNaa: String? = null,
 )
 
+@Serializable
 data class K231M841Response(
     @CopyBook(index = 0) override val header: K231MHEA = K231MHEA(),
     @CopyBook(index = 1) override val tilbakemelding: K469MMEL = K469MMEL(),

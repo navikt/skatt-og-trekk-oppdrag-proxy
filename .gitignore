@@ -40,3 +40,8 @@ out/
 
 ### Custom ###
 .kotlin
+
+### Local API test data and tokens ###
+bruno/environments/*.local.bru
+bruno/.env
+bruno/.env.*

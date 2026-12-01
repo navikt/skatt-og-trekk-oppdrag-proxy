@@ -1,0 +1,22 @@
+meta {
+  name: Hent skatteopplysning v110
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/soap/v110/skatteopplysninger/hent
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+}
+
+body:xml {
+  <ns:hentSkatteopplysningRequest xmlns:ns="http://okonomi.nav.no/Skatteopplysningv110/">
+    <debitorOffNr>{{debitor}}</debitorOffNr>
+    <historikk>false</historikk>
+  </ns:hentSkatteopplysningRequest>
+}
