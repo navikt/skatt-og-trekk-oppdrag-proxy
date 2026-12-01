@@ -3,33 +3,60 @@ package no.nav.sokos.skatt.trekk.oppdrag.proxy.security
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.auth.authenticate
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
-import io.mockk.every
+import io.mockk.coEvery
 import io.mockk.mockk
 
+import no.nav.okonomi.skatteopplysningv200.PingResponse
 import no.nav.security.mock.oauth2.MockOAuth2Server
 import no.nav.security.mock.oauth2.token.DefaultOAuth2TokenCallback
 import no.nav.security.mock.oauth2.withMockOAuth2Server
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.api.API_BASE_PATH
-import no.nav.sokos.skatt.trekk.oppdrag.proxy.api.dummyApi
+import no.nav.sokos.skatt.trekk.oppdrag.proxy.api.soapApi
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.AUTHENTICATION_NAME
+import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.ApplicationState
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.PropertiesConfig
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.commonConfig
+import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.routingConfig
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.securityConfig
-import no.nav.sokos.skatt.trekk.oppdrag.proxy.domain.DummyDomain
-import no.nav.sokos.skatt.trekk.oppdrag.proxy.service.DummyService
+import no.nav.sokos.skatt.trekk.oppdrag.proxy.soap.SkatteopplysningV200ClientService
 
-private val dummyService: DummyService = mockk()
+private val soapService: SkatteopplysningV200ClientService = mockk()
 
 internal class SecurityTest :
     FunSpec({
+
+        test("alle dokumenterte proxy-operasjoner krever token i produksjonsrutingen") {
+            val paths =
+                requireNotNull(javaClass.getResourceAsStream("/openapi/skatt-og-trekk-oppdrag-proxy-v1-swagger.yaml"))
+                    .bufferedReader()
+                    .use { reader ->
+                        reader.readLines().filter { it.startsWith("  /") }.map { it.trim().removeSuffix(":") }
+                    }
+            paths.size shouldBe 17
+            withMockOAuth2Server {
+                testApplication {
+                    application {
+                        commonConfig()
+                        securityConfig(mockAuthConfig())
+                        routingConfig(ApplicationState())
+                    }
+                    paths.forEach { path ->
+                        client.post("$API_BASE_PATH$path").status shouldBe HttpStatusCode.Unauthorized
+                    }
+                }
+            }
+        }
 
         test("forespørsel uten token skal returnere 401") {
             withMockOAuth2Server {
@@ -39,12 +66,12 @@ internal class SecurityTest :
                         securityConfig(mockAuthConfig())
                         routing {
                             authenticate(AUTHENTICATION_NAME) {
-                                dummyApi(dummyService)
+                                soapApi({ mockk() }, { soapService })
                             }
                         }
                     }
 
-                    val response = client.get("$API_BASE_PATH/hello")
+                    val response = client.post("$API_BASE_PATH/soap/v200/ping")
                     response.status shouldBe HttpStatusCode.Unauthorized
                 }
             }
@@ -58,13 +85,13 @@ internal class SecurityTest :
                         securityConfig(mockAuthConfig())
                         routing {
                             authenticate(AUTHENTICATION_NAME) {
-                                dummyApi(dummyService)
+                                soapApi({ mockk() }, { soapService })
                             }
                         }
                     }
 
                     val response =
-                        client.get("$API_BASE_PATH/hello") {
+                        client.post("$API_BASE_PATH/soap/v200/ping") {
                             header(HttpHeaders.Authorization, "Bearer invalid-token-12345")
                         }
 
@@ -81,13 +108,13 @@ internal class SecurityTest :
                         securityConfig(mockAuthConfig())
                         routing {
                             authenticate(AUTHENTICATION_NAME) {
-                                dummyApi(dummyService)
+                                soapApi({ mockk() }, { soapService })
                             }
                         }
                     }
 
                     val response =
-                        client.get("$API_BASE_PATH/hello") {
+                        client.post("$API_BASE_PATH/soap/v200/ping") {
                             header(HttpHeaders.Authorization, "Bearer ${tokenWithoutAudience()}")
                         }
 
@@ -106,16 +133,18 @@ internal class SecurityTest :
                         securityConfig(mockAuthConfig())
                         routing {
                             authenticate(AUTHENTICATION_NAME) {
-                                dummyApi(dummyService)
+                                soapApi({ mockk() }, { soapService })
                             }
                         }
                     }
 
-                    every { dummyService.sayHello() } returns DummyDomain("Hello")
+                    coEvery { soapService.ping(any()) } returns PingResponse()
 
                     val response =
-                        client.get("$API_BASE_PATH/hello") {
+                        client.post("$API_BASE_PATH/soap/v200/ping") {
                             header(HttpHeaders.Authorization, "Bearer ${validToken()}")
+                            contentType(ContentType.Application.Xml)
+                            setBody("""<ns:ping xmlns:ns="http://okonomi.nav.no/Skatteopplysningv200/"/>""")
                         }
 
                     response.status shouldBe HttpStatusCode.OK
@@ -133,13 +162,13 @@ internal class SecurityTest :
                         securityConfig(mockAuthConfig())
                         routing {
                             authenticate(AUTHENTICATION_NAME) {
-                                dummyApi(dummyService)
+                                soapApi({ mockk() }, { soapService })
                             }
                         }
                     }
 
                     val response =
-                        client.get("$API_BASE_PATH/hello") {
+                        client.post("$API_BASE_PATH/soap/v200/ping") {
                             header(HttpHeaders.Authorization, "Bearer ${expiredToken()}")
                         }
 
