@@ -7,6 +7,8 @@ import no.nav.okonomi.skatteopplysningv200.HentSkattevedtakResponse
 import no.nav.okonomi.skatteopplysningv200.LagreEtterbetalingTidligereAarRequest
 import no.nav.okonomi.skatteopplysningv200.OmregnSkattRequest
 import no.nav.okonomi.skatteopplysningv200.OppdaterSkattetrekkvedtakRequest
+import no.nav.okonomi.skatteopplysningv200.PingRequest
+import no.nav.okonomi.skatteopplysningv200.PingResponse
 import no.nav.okonomi.skatteopplysningv200.Skatteopplysningv200Port
 import no.nav.okonomi.skatteopplysningv200.Tilbakemelding
 import no.nav.sokos.skatt.trekk.oppdrag.proxy.config.PropertiesConfig
@@ -18,6 +20,11 @@ class SkatteopplysningV200ClientService(
     constructor(properties: PropertiesConfig.SoapProperties = PropertiesConfig.soapProperties) : this(
         getSkatteopplysningV200SoapClient(properties),
     )
+
+    suspend fun ping(request: PingRequest): PingResponse =
+        withContext(Dispatchers.IO) {
+            port.ping(request)
+        }
 
     suspend fun hentSkattevedtak(debitor: String): HentSkattevedtakResponse =
         withContext(Dispatchers.IO) {
