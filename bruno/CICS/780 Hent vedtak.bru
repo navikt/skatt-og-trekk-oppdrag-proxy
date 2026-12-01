@@ -1,0 +1,21 @@
+meta {
+  name: 780 Hent vedtak
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/vedtak/hent
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "k231M780": {
+      "trekkvedtakId": {{trekkvedtakId}},
+      "visEndringer": "N"
+    }
+  }
+}

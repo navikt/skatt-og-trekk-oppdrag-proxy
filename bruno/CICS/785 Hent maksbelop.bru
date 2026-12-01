@@ -1,0 +1,21 @@
+meta {
+  name: 785 Hent maksbelop
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/maksbelop
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "searchMaksBelopVO": {
+      "debitorOffnr": "{{debitor}}",
+      "visEndringer": "N"
+    }
+  }
+}

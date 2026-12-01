@@ -1,0 +1,42 @@
+meta {
+  name: ENDRER DATA - Lagre skatteopplysning v110
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/soap/v110/skatteopplysninger/lagre
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+}
+
+body:xml {
+  <ns:lagreSkatteopplysningRequest xmlns:ns="http://okonomi.nav.no/Skatteopplysningv110/">
+    <etterbetalingskattevedtak>
+      <trekkvedtakId>{{trekkvedtakId}}</trekkvedtakId>
+      <debitorOffNr>{{debitor}}</debitorOffNr>
+      <debitorNavn>TESTPERSON</debitorNavn>
+      <tabellFaggruppe>{{kodeFaggruppe}}</tabellFaggruppe>
+      <faggruppeBeskrivelse>TEST</faggruppeBeskrivelse>
+      <trekkPeriodeFomAar>{{aarFom}}</trekkPeriodeFomAar>
+      <trekkperiodeTomAar>{{aarTom}}</trekkperiodeTomAar>
+      <satsType>PROS</satsType>
+      <sats>{{sats}}</sats>
+      <feilreg>false</feilreg>
+      <brukerid>{{brukerid}}</brukerid>
+      <registrertDato>{{datoFom}}</registrertDato>
+      <historikk>false</historikk>
+      <status>ENDR</status>
+    </etterbetalingskattevedtak>
+    <slaaAvAutomatiskValgAvDel>false</slaaAvAutomatiskValgAvDel>
+    <returmelding>
+      <kode>OK</kode>
+      <alvorlighetsgrad>00</alvorlighetsgrad>
+      <beskrivelse>TEST</beskrivelse>
+    </returmelding>
+  </ns:lagreSkatteopplysningRequest>
+}

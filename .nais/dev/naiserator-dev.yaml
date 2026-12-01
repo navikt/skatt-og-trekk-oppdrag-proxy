@@ -47,6 +47,7 @@ spec:
       rules:
         - application: azure-token-generator
           namespace: nais
+          cluster: dev-fss
     outbound:
       rules:
         - application: logging

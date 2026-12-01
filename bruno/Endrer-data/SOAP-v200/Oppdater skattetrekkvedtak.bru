@@ -1,0 +1,34 @@
+meta {
+  name: ENDRER DATA - Oppdater skattetrekkvedtak v200
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/soap/v200/skattetrekkvedtak/oppdater
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+}
+
+body:xml {
+  <ns:oppdaterSkattetrekkvedtakRequest xmlns:ns="http://okonomi.nav.no/Skatteopplysningv200/">
+    <t1Trekkvedtak>
+      <trekkvedtakId>{{trekkvedtakId}}</trekkvedtakId>
+      <kodeTrekktype>{{kodeTrekktype}}</kodeTrekktype>
+      <inntektsaar>{{aarTom}}</inntektsaar>
+      <tiltakssone>false</tiltakssone>
+      <kilde>TEST</kilde>
+      <tilleggsopplysning>TEST</tilleggsopplysning>
+      <kodeTrekkstatus>{{kodeTrekkstatus}}</kodeTrekkstatus>
+      <brukerOverstyr>false</brukerOverstyr>
+    </t1Trekkvedtak>
+    <offnr>{{debitor}}</offnr>
+    <brukerId>{{brukerid}}</brukerId>
+    <antallIBruk>0</antallIBruk>
+    <trekkvedtakAngitt>J</trekkvedtakAngitt>
+  </ns:oppdaterSkattetrekkvedtakRequest>
+}

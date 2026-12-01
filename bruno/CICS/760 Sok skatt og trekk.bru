@@ -1,0 +1,23 @@
+meta {
+  name: 760 Sok skatt og trekk
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/skatt-og-trekk/sok
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "k231M760": {
+      "debitorOffnr": "{{debitor}}",
+      "kodeTrekktype": "{{kodeTrekktype}}",
+      "visEndringer": "N",
+      "avsluttede": "N"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+meta {
+  name: ENDRER DATA - 792 Behandle negative trekk
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/negative-trekk/behandle
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "k231M792": {
+      "trekkvedtakId": {{trekkvedtakId}},
+      "behandlendeEnhet": "{{enhet}}",
+      "trukketFom": "{{datoFom}}",
+      "trukketTom": "{{datoTom}}"
+    }
+  }
+}

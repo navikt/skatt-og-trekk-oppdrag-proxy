@@ -1,0 +1,23 @@
+meta {
+  name: 770 Hent trekkdetaljer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cics/trekkdetaljer
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "header": { "brukerid": "{{brukerid}}" },
+    "k231M770": {
+      "trekkvedtakId": {{trekkvedtakId}},
+      "datoPostertFom": "{{datoFom}}",
+      "datoPostertTom": "{{datoTom}}",
+      "behandlTknr": "{{enhet}}"
+    }
+  }
+}
