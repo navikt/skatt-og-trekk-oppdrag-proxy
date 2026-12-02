@@ -7,11 +7,15 @@ meta {
 post {
   url: {{baseUrl}}/api/v1/soap/v110/skatteopplysninger/hent
   body: xml
-  auth: inherit
+  auth: bearer
 }
 
 headers {
   Content-Type: application/xml
+}
+
+auth:bearer {
+  token: {{token}}
 }
 
 body:xml {
