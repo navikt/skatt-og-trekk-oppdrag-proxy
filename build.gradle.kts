@@ -19,18 +19,20 @@ repositories {
         content { includeGroup("com.ibm.cics") }
         metadataSources { artifact() }
     }
+
+    val githubUser = System.getenv("githubUser") ?: "x-access-token"
+    val githubPassword = System.getenv("githubPassword") ?: System.getenv("READER_TOKEN").orEmpty()
     maven {
         name = "ibm-cics-navikt"
         url = uri("https://maven.pkg.github.com/navikt/sokos-oppdrag-proxy")
         content { includeGroup("com.ibm.cics") }
         credentials {
-            username = "token"
-            password = providers.environmentVariable("GITHUB_TOKEN").orElse(providers.environmentVariable("GH_TOKEN")).orNull
+            username = githubUser
+            password = githubPassword
         }
     }
 
-    val githubToken = System.getenv("GITHUB_TOKEN")
-    if (githubToken.isNullOrEmpty()) {
+    if (githubPassword.isNullOrEmpty()) {
         maven {
             name = "external-mirror-github-navikt"
             url = uri("https://github-package-registry-mirror.gc.nav.no/cached/maven-release")
@@ -40,8 +42,8 @@ repositories {
             name = "github-package-registry-navikt"
             url = uri("https://maven.pkg.github.com/navikt/maven-release")
             credentials {
-                username = "token"
-                password = githubToken
+                username = githubUser
+                password = githubPassword
             }
         }
     }

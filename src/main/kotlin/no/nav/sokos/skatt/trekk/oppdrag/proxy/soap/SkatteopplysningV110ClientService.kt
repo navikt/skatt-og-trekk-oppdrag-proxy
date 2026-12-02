@@ -15,7 +15,7 @@ class SkatteopplysningV110ClientService(
     private val lagrePort: SkatteopplysningPort,
 ) {
     constructor(properties: PropertiesConfig.SoapProperties = PropertiesConfig.soapProperties) : this(
-        getSkatteopplysningV110SoapClient(properties.skatteopplysningV110HentEndpointUrl, properties),
+        getSkatteopplysningV110SoapClient("${properties.skatteopplysningV110HentEndpointUrl}/nav.no/HentSkattevedtak", properties),
         getSkatteopplysningV110SoapClient(properties.skatteopplysningV110LagreEndpointUrl, properties),
     )
 
