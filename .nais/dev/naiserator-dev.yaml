@@ -52,3 +52,5 @@ spec:
       rules:
         - application: logging
           namespace: nais-system
+  envFrom:
+    - secret: skatt-og-trekk-oppdrag-proxy-secrets

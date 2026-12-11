@@ -28,3 +28,4 @@ jobs:
     permissions:
       contents: read
     uses: navikt/skatt-og-trekk-gha-workflows/.github/workflows/gradle-build-test-app.yaml@ef3088b993ca13c3a5c29d8a1fcef7e0f9261074 # ratchet:navikt/skatt-og-trekk-gha-workflows/.github/workflows/gradle-build-test-app.yaml@v1.2.2
+

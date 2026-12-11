@@ -1,96 +1,336 @@
-openapi: 3.0.1
+openapi: 3.0.3
 info:
   version: 1.0.0
-  title: Sokos Ktor Template API
-  description: Mal-tjeneste for Team Skatt og Trekk — brukes som utgangspunkt for nye Ktor-tjenester
-  contact:
-    name: Team Skatt og Trekk
-    email: skatt-og-trekk@nav.no
-    url: https://nav-it.slack.com/archives/CKZADNFBP
-
-tags:
-  - name: Dummy
-    description: Eksempel-endepunkter fra template
-
+  title: Skatt og trekk Oppdrag proxy
+  description: |
+    Autentisert proxy for CICS og Skatteopplysning SOAP v110/v200.
+    Alle operasjoner bruker POST slik at personopplysninger ikke havner i URL-er.
+    CICS bruker JSON med ISO-datoer og desimalbelop som strenger.
+    SOAP bruker XML-delen fra WSDL, uten SOAP Envelope eller WS-Security-header.
+    Proxyen legger til SOAP-innpakning og autentisering mot bakenforliggende tjeneste.
+    XML-roten har tjenestens namespace; underfeltene er uten namespace.
+    Oppdateringsoperasjoner endrer data og skal bare testes med avklarte testdata.
 servers:
   - url: /api/v1
-
+security:
+  - Bearer: []
 paths:
-
-  /hello:
-    get:
-      tags:
-        - dummy
-      summary: Hent melding fra template
-      description: Returnerer en eksempel-melding som bekrefter at tjenesten kjører
-      operationId: getHello
+  /cics/skatt-og-trekk/sok:
+    post:
+      operationId: sokSkattOgTrekk
+      summary: Sok skatt og trekk (760)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
       responses:
-        200:
-          description: OK - Returnerer melding fra tjenesten
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DummyDomain'
-        401:
-          description: Ingen tilgang
-        500:
-          description: Annen feil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
-      security:
-        - Bearer: [ ]
-
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/trekkdetaljer:
+    post:
+      operationId: hentTrekkdetaljer
+      summary: Hent trekkdetaljer (770)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/vedtak/hent:
+    post:
+      operationId: hentVedtak
+      summary: Hent vedtak (780)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/vedtak/oppdater:
+    post:
+      operationId: oppdaterVedtak
+      summary: ENDRER DATA - oppdater vedtak (782)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/maksbelop:
+    post:
+      operationId: hentMaksbelop
+      summary: Hent maksbelop (785)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/negative-trekk/behandle:
+    post:
+      operationId: behandleNegativeTrekk
+      summary: ENDRER DATA - behandle negative trekk (792)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/forpliktelser:
+    post:
+      operationId: hentForpliktelser
+      summary: Hent forpliktelser (810)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/effektuerte-trekk:
+    post:
+      operationId: hentEffektuerteTrekk
+      summary: Hent effektuerte trekk (870)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /cics/trekkhendelser/kvitter:
+    post:
+      operationId: kvitterTrekkhendelse
+      summary: ENDRER DATA - kvitter trekkhendelse (841)
+      tags: [CICS]
+      requestBody:
+        $ref: '#/components/requestBodies/Cics'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cics'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v110/skatteopplysninger/hent:
+    post:
+      operationId: hentSkatteopplysning
+      summary: Hent skatteopplysning v110
+      description: XML-rot hentSkatteopplysningRequest, type SkatteopplysningsParametere i Skatteopplysningv110.wsdl.
+      tags: [SOAP v110]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v110/skatteopplysninger/lagre:
+    post:
+      operationId: lagreSkatteopplysning
+      summary: ENDRER DATA - lagre skatteopplysning v110
+      description: XML-rot lagreSkatteopplysningRequest, type Skatteopplysning i Skatteopplysningv110.wsdl.
+      tags: [SOAP v110]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v200/skattevedtak/hent:
+    post:
+      operationId: hentSkattevedtak
+      summary: Hent skattevedtak v200
+      description: XML-rot debitor med 11 sifre i namespace http://okonomi.nav.no/Skatteopplysningv200/.
+      tags: [SOAP v200]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v200/skattevedtak/historikk:
+    post:
+      operationId: hentHistoriskeSkattevedtak
+      summary: Hent historiske skattevedtak v200
+      description: XML-rot debitor med 11 sifre i namespace http://okonomi.nav.no/Skatteopplysningv200/.
+      tags: [SOAP v200]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v200/skattetrekkvedtak/oppdater:
+    post:
+      operationId: oppdatereSkattetrekkvedtak
+      summary: ENDRER DATA - oppdater skattetrekkvedtak v200
+      description: XML-rot oppdaterSkattetrekkvedtakRequest i Skatteopplysningv200.wsdl.
+      tags: [SOAP v200]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v200/etterbetalinger/lagre:
+    post:
+      operationId: lagreEtterbetalingTidligereAar
+      summary: ENDRER DATA - lagre etterbetaling tidligere aar v200
+      description: XML-rot lagreEtterbetalingTidligereAarRequest i Skatteopplysningv200.wsdl.
+      tags: [SOAP v200]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v200/skatt/omregn:
+    post:
+      operationId: omregnSkatt
+      summary: ENDRER DATA - omregn skatt v200
+      description: XML-rot omregnSkattRequest i Skatteopplysningv200.wsdl.
+      tags: [SOAP v200]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
+  /soap/v200/ping:
+    post:
+      operationId: ping
+      summary: Ping Skatteopplysning v200
+      description: Tom XML-rot ping i namespace http://okonomi.nav.no/Skatteopplysningv200/.
+      tags: [SOAP v200]
+      requestBody:
+        $ref: '#/components/requestBodies/Xml'
+      responses:
+        '200':
+          $ref: '#/components/responses/Xml'
+        default:
+          $ref: '#/components/responses/Error'
 components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  requestBodies:
+    Cics:
+      required: true
+      description: |
+        Requestmodell fra cics/model/OppdragMessages.kt.
+        Bruk operasjonens recordfelt fra Bruno-eksemplet.
+        Header brukerid er obligatorisk (maks 8 tegn). Lengde/dato/tid fylles av klienten.
+        Datoer har format YYYY-MM-DD. Desimalbelop sendes som strenger.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CicsRequest'
+    Xml:
+      required: true
+      description: |
+        XML uten SOAP Envelope. Roten har WSDL-namespace for riktig versjon.
+        Underfeltene er uten namespace og folger rekkefolgen i WSDL.
+        Request valideres mot WSDL-skjemaet. Se Bruno for komplette eksempler.
+      content:
+        application/xml:
+          schema:
+            type: string
+  responses:
+    Cics:
+      description: CICS-svar med header, tilbakemelding og operasjonens resultatfelt.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [header, tilbakemelding]
+            properties:
+              header:
+                type: object
+              tilbakemelding:
+                type: object
+    Xml:
+      description: SOAP-resultatet som XML uten SOAP Envelope. Faglige returmeldinger bevares.
+      content:
+        application/xml:
+          schema:
+            type: string
+    Error:
+      description: |
+        400 ugyldig input; 401 ugyldig/manglende token; 415 feil Content-Type;
+        422 CICS avviste foresporselen; 502 transport-/SOAP-feil; 500 uventet feil.
+        401 kan returneres uten body.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
   schemas:
-
-    DummyDomain:
+    CicsRequest:
       type: object
-      required:
-        - message
+      required: [header]
       properties:
-        message:
-          type: string
-          example: "This is a template for Team Skatt og Trekk"
-          description: Melding fra tjenesten
-
+        header:
+          type: object
+          required: [brukerid]
+          properties:
+            brukerid:
+              type: string
+              minLength: 1
+              maxLength: 8
+        k231M760:
+          type: object
+        k231M770:
+          type: object
+        k231M780:
+          type: object
+        k231m5idvo:
+          type: object
+        trekkvedtak:
+          type: array
+          items:
+            type: object
+        searchMaksBelopVO:
+          type: object
+        k231M792:
+          type: object
+        k231M810:
+          type: object
+        k231M870:
+          type: object
+        k231M841VO:
+          type: object
     ApiError:
       type: object
-      required:
-        - timestamp
-        - status
-        - error
-        - message
-        - path
+      required: [timestamp, status, error, path]
       properties:
         timestamp:
           type: string
           format: date-time
-          description: Tidspunkt feilen oppsto
         status:
           type: integer
-          example: 500
-          description: HTTP status kode
         error:
           type: string
-          example: Internal Server Error
-          description: En kort, lesbar oppsummering av problemet
         message:
           type: string
-          example: Det skjedde en feil
-          description: En lesbar forklaring som er spesifikk for denne forekomsten av problemet
+          nullable: true
         path:
           type: string
-          example: /api/v1/hello
-          description: Endepunktet hvor feilen oppsto
-
-  securitySchemes:
-    Bearer:
-      type: apiKey
-      description: |-
-        OBO-token (JWT via OAuth2.0).<br>
-          Følgende format må brukes i input-feltet "Value" under: <strong>"Bearer {token}"</strong>.<br>
-          Eksempel på verdi i input-felt: <strong>Bearer eYdmifml0ejugm</strong>
-      name: Authorization
-      in: header
