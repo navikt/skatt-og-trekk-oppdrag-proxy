@@ -19,20 +19,18 @@ repositories {
         content { includeGroup("com.ibm.cics") }
         metadataSources { artifact() }
     }
-
-    val githubUser = System.getenv("githubUser") ?: "x-access-token"
-    val githubPassword = System.getenv("githubPassword") ?: System.getenv("READER_TOKEN").orEmpty()
     maven {
         name = "ibm-cics-navikt"
         url = uri("https://maven.pkg.github.com/navikt/sokos-oppdrag-proxy")
         content { includeGroup("com.ibm.cics") }
         credentials {
-            username = githubUser
-            password = githubPassword
+            username = "x-access-token"
+            password = providers.environmentVariable("GITHUB_TOKEN").orElse(providers.environmentVariable("GH_TOKEN")).orNull
         }
     }
 
-    if (githubPassword.isNullOrEmpty()) {
+    val githubToken = System.getenv("GITHUB_TOKEN")
+    if (githubToken.isNullOrEmpty()) {
         maven {
             name = "external-mirror-github-navikt"
             url = uri("https://github-package-registry-mirror.gc.nav.no/cached/maven-release")
@@ -42,23 +40,23 @@ repositories {
             name = "github-package-registry-navikt"
             url = uri("https://maven.pkg.github.com/navikt/maven-release")
             credentials {
-                username = githubUser
-                password = githubPassword
+                username = "token"
+                password = githubToken
             }
         }
     }
     maven { url = uri("https://build.shibboleth.net/maven/releases/") }
 }
 
-val ktorVersion = "3.6.0"
-val logbackVersion = "1.6.6"
+val ktorVersion = "3.6.2"
+val logbackVersion = "1.6.8"
 val logstashVersion = "9.0"
-val micrometerVersion = "1.17.2"
+val micrometerVersion = "1.18.0"
 val kotlinLoggingVersion = "3.0.5"
-val kotestVersion = "6.2.6"
-val kotlinxSerializationVersion = "1.12.0"
-val mockOAuth2ServerVersion = "6.1.3"
-val mockkVersion = "1.14.11"
+val kotestVersion = "6.2.7"
+val kotlinxSerializationVersion = "1.13.0"
+val mockOAuth2ServerVersion = "7.0.2"
+val mockkVersion = "1.14.12"
 val swaggerRequestValidatorVersion = "3.0.0"
 val cxfVersion = "4.2.3"
 val glassfishJaxbVersion = "4.0.9"
@@ -147,18 +145,18 @@ dependencies {
 
     // Sårbarhet i avhengigheter
 
-    implementation(platform("io.netty:netty-bom:4.2.19.Final")) {
+    implementation(platform("io.netty:netty-bom:4.2.21.Final")) {
         because("Multiple versions of netty has vulnerable dependencies")
     }
 
     constraints {
-        implementation("com.google.guava:guava:33.7.2-jre") {
+        implementation("com.google.guava:guava:33.8.0-jre") {
             because("Multiple versions of guava has vulnerable dependencies")
         }
-        implementation("tools.jackson.core:jackson-databind:3.2.4") {
+        implementation("tools.jackson.core:jackson-databind:3.3.0") {
             because("Multiple versions of jackson-databind has vulnerable dependencies")
         }
-        implementation("com.fasterxml.jackson.core:jackson-databind:2.22.4") {
+        implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0") {
             because("Multiple versions of jackson-databind has vulnerable dependencies")
         }
         implementation("org.apache.httpcomponents.client5:httpclient5:5.6.5") {

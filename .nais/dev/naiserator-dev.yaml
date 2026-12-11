@@ -47,6 +47,7 @@ spec:
       rules:
         - application: azure-token-generator
           namespace: nais
+          cluster: dev-gcp
     outbound:
       rules:
         - application: logging
